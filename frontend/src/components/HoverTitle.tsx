@@ -12,8 +12,8 @@ export default function HoverTitle({
     as: Tag = "p",
     title,
     className = "",
-    titleClassName = "text-xl text-black",
-    arrowClassName = "text-black",
+    titleClassName = "text-xl text-text",
+    arrowClassName = "text-text",
 }: HoverTitleProps) {
     return (
         <div className={`flex items-center ${className}`}>

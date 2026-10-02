@@ -12,6 +12,7 @@ import SupabaseLogo from "../assets/logo/supabase.svg";
 import ReduxLogo from "../assets/logo/redux.svg";
 import WebCryptoLogo from "../assets/logo/webcrypto.svg";
 import GeminiLogo from "../assets/logo/gemini.svg";
+import LlmLogo from "../assets/logo/llm.svg";
 
 export const techStack = {
     react: {
@@ -73,6 +74,10 @@ export const techStack = {
     mysql: {
         label: "MySQL",
         icon: SqlLogo
+    },
+    llm: {
+        label: "LLM",
+        icon: LlmLogo
     },
     gemini: {
         label: "Gemini",

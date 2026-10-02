@@ -1,21 +1,22 @@
 import ReactDOM from 'react-dom/client'
-import { createBrowserRouter, RouterProvider, createRoutesFromElements, Route } from 'react-router-dom'
-import Layout from './components/Layout'
-import Home from './pages/Home'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { routes } from './routes'
+import { initAnalytics } from './lib/analytics'
 import './index.css'
 
-const router = createBrowserRouter(
-    createRoutesFromElements(
-        <>
-            <Route path='/' element={<Layout/>}>
-                <Route path='/' element={<Home/>} />
-            </Route>
-        </>
-    )
-)
+// Picks up the pre-rendered router state from window.__staticRouterHydrationData automatically.
+const router = createBrowserRouter(routes)
 
 const rootEl = document.getElementById('root')
 if (!rootEl) throw new Error('Root element #root not found')
-ReactDOM.createRoot(rootEl).render(
-    <RouterProvider router={router} />
-)
+
+const app = <RouterProvider router={router} />
+
+// Pre-rendered pages already contain the markup, so hydrate them; the dev server serves an empty root.
+if (rootEl.hasChildNodes()) {
+    ReactDOM.hydrateRoot(rootEl, app)
+} else {
+    ReactDOM.createRoot(rootEl).render(app)
+}
+
+initAnalytics()

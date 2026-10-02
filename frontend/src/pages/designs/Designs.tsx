@@ -1,7 +1,7 @@
 import HoverTitle from "../../components/HoverTitle";
-import UIComponents from "../../assets/images/components.png";
-import Dashboard from "../../assets/images/dashboard.png";
-import ChatAppUI from "../../assets/images/chat-app-ui.png";
+import UIComponents from "../../assets/images/components.webp";
+import Dashboard from "../../assets/images/dashboard.webp";
+import ChatAppUI from "../../assets/images/chat-app-ui.webp";
 
 const designColors = {
     design1: {
@@ -75,7 +75,7 @@ export default function Designs() {
                                     titleClassName="text-xl font-semibold text-white"
                                     arrowClassName="text-white"
                                 />
-                                <img src={design.image} alt={design.name} className="w-full sm:h-full h-52 sm:object-contain object-cover border border-black/10 rounded-2xl" />
+                                <img src={design.image} alt={`${design.name} preview`} loading="lazy" decoding="async" className="w-full sm:h-full h-52 sm:object-contain object-cover border border-black/10 rounded-2xl" />
                             </div>
                             <p className="text-sm w-full" style={{ color: designColors[design.key].text }}>{design.description}</p>
                         </a>

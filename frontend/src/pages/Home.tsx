@@ -1,11 +1,20 @@
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import Experience from "./experience/Experience";
 import Projects from "./projects/Projects";
 import Designs from "./designs/Designs";
 import Articles from "./articles/Articles";
 import Connect from "./connect/Connect";
+// About is hidden for now; uncomment this, the section below, and its nav/palette entries to bring it back.
+// import About from "./about/About";
+import Testimonials from "./testimonials/Testimonials";
 import HoverTitle from "../components/HoverTitle";
+import Reveal from "../components/Reveal";
 import { cvUrl } from "../constants/cv";
+import { profile } from "../constants/profile";
+import { testimonials } from "../constants/testimonials";
 import { techStack, type TechStackKey } from "../constants/techStack";
+import { track } from "../lib/analytics";
 
 const homeTechStack: TechStackKey[] = [
   "javascript",
@@ -27,6 +36,7 @@ type RecentWork = {
   key: string;
   name: string;
   type: string;
+  // Internal paths open in the app; full URLs open in a new tab.
   link: string;
 }
 
@@ -34,14 +44,14 @@ const recentWork: RecentWork[] = [
   {
     key: "jobsBoard",
     name: "Jobs Board",
-    type: "Project",
-    link: "https://jobs-board-tracking.vercel.app/"
+    type: "Case study",
+    link: "/projects/jobs-board"
   },
   {
     key: "ShieldX",
     name: "ShieldX",
-    type: "Project",
-    link: "https://shieldx-protect.vercel.app/"
+    type: "Case study",
+    link: "/projects/shieldx"
   },
   {
     key: "uiconsistency",
@@ -51,7 +61,24 @@ const recentWork: RecentWork[] = [
   }
 ]
 
+const recentWorkClass = "flex items-center p-3 border border-text/10 rounded-xl justify-between gap-3 w-full cursor-pointer hover:border-emerald-600 transition-colors duration-500 group";
+
+// Scrolls to the section in the URL hash, e.g. after arriving from a case study via "/#projects".
+function useScrollToHash() {
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash, key]);
+}
+
 export default function Home() {
+  useScrollToHash();
+
+  useEffect(() => {
+    document.title = "Omkar Bokil, Software Developer";
+  }, []);
+
   return (
     <>
       <main className="min-h-screen bg-bg text-text lg:px-40 p-5 grid grid-cols-1 gap-16">
@@ -59,6 +86,15 @@ export default function Home() {
             {/* Name, Title & Summary */}
             <div className="h-full flex items-center justify-center">
               <div className="flex flex-col items-start gap-3">
+                {profile.openToWork && (
+                  <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-emerald-600/30 bg-emerald-600/5 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                    <span className="relative flex h-2 w-2" aria-hidden>
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                    </span>
+                    Open to opportunities
+                  </p>
+                )}
                 <p className="text-text/50">Hello,</p>
                 <h1 className="text-4xl font-normal">I'm <span className="font-semibold">Omkar Bokil</span></h1>
                 <p>Software Developer</p>
@@ -81,7 +117,8 @@ export default function Home() {
                     href={cvUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-lg text-neutral-700 text-xs bg-black/10 font-medium hover:bg-emerald-600 hover:text-white transition-colors duration-300"
+                    onClick={() => track("cv_opened", { source: "hero" })}
+                    className="px-4 py-2 rounded-lg text-text/80 text-xs bg-text/10 font-medium hover:bg-emerald-600 hover:text-white transition-colors duration-300"
                   >
                     View CV
                   </a>
@@ -91,42 +128,72 @@ export default function Home() {
             {/* Illustration */}
             <div className="h-full flex items-center md:justify-end justify-center w-full">
               <div className="flex flex-col md:items-end items-center gap-3 w-full">
-                <h2 className="text-3xl font-semibold text-black/30">Recent Work</h2>
+                <h2 className="text-3xl font-semibold text-text/30">Recent Work</h2>
                 <div className="sm:w-1/2 w-full flex flex-col gap-3">
                   {
                     recentWork.map((work) => (
-                      <a key={work.key} href={work.link} target="_blank" rel="noopener noreferrer" className="flex items-center p-3 border border-black/10 rounded-xl 
-                      justify-between gap-3 w-full cursor-pointer hover:border-emerald-600 
-                      transition-colors duration-500 group">
-                        <p className="text-sm font-medium">{work.name}</p>
-                        <HoverTitle title={work.type} titleClassName="text-xs font-normal text-text/50" arrowClassName="text-text/50" />
-                      </a>
+                      work.link.startsWith("/") ? (
+                        <Link key={work.key} to={work.link} className={recentWorkClass}>
+                          <p className="text-sm font-medium">{work.name}</p>
+                          <HoverTitle title={work.type} titleClassName="text-xs font-normal text-text/50" arrowClassName="text-text/50" />
+                        </Link>
+                      ) : (
+                        <a key={work.key} href={work.link} target="_blank" rel="noopener noreferrer" className={recentWorkClass}>
+                          <p className="text-sm font-medium">{work.name}</p>
+                          <HoverTitle title={work.type} titleClassName="text-xs font-normal text-text/50" arrowClassName="text-text/50" />
+                        </a>
+                      )
                     ))
                   }
                 </div>
               </div>
             </div>
           </div>
+          {/* About (hidden for now)
+          <Reveal>
+            <section id="about" className="scroll-mt-20">
+              <About />
+            </section>
+          </Reveal>
+          */}
           {/* Experience */}
-          <div id="experience" className="scroll-mt-20">
-            <Experience />
-          </div>
+          <Reveal>
+            <section id="experience" className="scroll-mt-20">
+              <Experience />
+            </section>
+          </Reveal>
           {/* Projects */}
-          <div id="projects" className="scroll-mt-20">
-            <Projects />
-          </div>
+          <Reveal>
+            <section id="projects" className="scroll-mt-20">
+              <Projects />
+            </section>
+          </Reveal>
           {/* Designs */}
-          <div id="designs" className="scroll-mt-20">
-            <Designs />
-          </div>
+          <Reveal>
+            <section id="designs" className="scroll-mt-20">
+              <Designs />
+            </section>
+          </Reveal>
+          {/* Testimonials, hidden until there are some */}
+          {testimonials.length > 0 && (
+            <Reveal>
+              <section id="testimonials" className="scroll-mt-20">
+                <Testimonials />
+              </section>
+            </Reveal>
+          )}
           {/* Articles */}
-          <div id="articles" className="scroll-mt-20">
-            <Articles />
-          </div>
+          <Reveal>
+            <section id="articles" className="scroll-mt-20">
+              <Articles />
+            </section>
+          </Reveal>
           {/* Connect */}
-          <div id="connect" className="scroll-mt-20">
-            <Connect />
-          </div>
+          <Reveal>
+            <section id="connect" className="scroll-mt-20">
+              <Connect />
+            </section>
+          </Reveal>
       </main>
     </>
   )

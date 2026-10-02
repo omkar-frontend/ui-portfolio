@@ -3,6 +3,7 @@ import axios from "axios";
 import { contactLinks } from "../../constants/contactLinks";
 import toast from "react-hot-toast";
 import Turnstile, { type TurnstileHandle } from "../../components/Turnstile";
+import { track } from "../../lib/analytics";
 
 const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 
@@ -70,6 +71,7 @@ export default function Connect() {
     try {
       await axios.post(`${import.meta.env.VITE_BACKEND_URL}/connection`, payload);
 
+      track("message_sent");
       toast.success("Message sent successfully", {
         ...toastOptions,
         className: successToastClass,
@@ -101,7 +103,7 @@ export default function Connect() {
         </h2>
       </div>
 
-      <div className="bg-neutral-900 rounded-3xl sm:p-10 p-5">
+      <div className="bg-neutral-900 dark:border dark:border-text/10 rounded-3xl sm:p-10 p-5">
         <div className="grid lg:grid-cols-2 grid-cols-1 gap-10">
             {/* Left Side */}
             <div className="flex flex-col gap-10">

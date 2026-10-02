@@ -1,19 +1,59 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-bg: #FFFFFF;
   --color-text: #000000;
+  --color-grid: rgba(0, 0, 0, 0.06);
 
   --font-forum: 'Forum', serif;
   --font-inter: 'Inter', sans-serif;
+}
+
+.dark {
+  --color-bg: #0a0a0a;
+  --color-text: #fafafa;
+  --color-grid: rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
 }
 
 html{
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   font-family: var(--font-inter);
+  background: var(--color-bg);
+  color: var(--color-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Scroll reveal. index.html only adds .reveal-ready when JS runs and motion is allowed. */
+.reveal-ready .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal-ready .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* In dark mode the default arrow is light so it shows on the dark page. */
+.dark .custom-cursor__pointer {
+  color: #fafafa;
+}
+
+.dark .custom-cursor__pointer path {
+  stroke: #0a0a0a;
 }
 
 html.custom-cursor-active,

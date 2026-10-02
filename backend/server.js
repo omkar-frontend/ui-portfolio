@@ -5,6 +5,7 @@ const { rateLimit } = require("express-rate-limit");
 const dotenv = require("dotenv");
 const { verifyTurnstile } = require("./turnstile");
 const { sendLeadNotification, sendAutoReply } = require("./brevo");
+const { getArticles } = require("./medium");
 dotenv.config();
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,17 +26,38 @@ const connectionLimiter = rateLimit({
 // macOS uses port 5000 for AirPlay Receiver; use another port (e.g. 5050) in dev.
 const PORT = Number(process.env.PORT) || 5050;
 
+// FRONTEND_URL may list several origins separated by commas. Trailing slashes are ignored,
+// since a browser's Origin header never has one and a mismatch silently breaks CORS.
+const normalizeOrigin = (origin) => origin.trim().replace(/\/+$/, "").toLowerCase();
+const allowedOrigins = new Set(
+  ["http://localhost:5173", ...(process.env.FRONTEND_URL ?? "").split(",")]
+    .map(normalizeOrigin)
+    .filter(Boolean)
+);
+
 const corsOptions = {
-  origin: [
-    "http://localhost:5173",
-    process.env.FRONTEND_URL,
-  ].filter(Boolean),
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.has(normalizeOrigin(origin))) return callback(null, true);
+    console.warn(`CORS blocked origin: ${origin}. Allowed: ${[...allowedOrigins].join(", ")}`);
+    callback(null, false);
+  },
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 };
 
 app.use(cors(corsOptions));
 app.use(express.json());
+
+//  GET /articles
+app.get("/articles", async (_req, res) => {
+  try {
+    res.set("Cache-Control", "public, max-age=900");
+    res.json(await getArticles());
+  } catch (err) {
+    console.error("GET /articles failed:", err);
+    res.status(502).json({ error: "Could not load articles" });
+  }
+});
 
 //  POST /connection
 app.post("/connection", connectionLimiter, async (req, res) => {
