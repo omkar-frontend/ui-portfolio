@@ -9,6 +9,6 @@
     "types": ["node"],
     "allowJs": true
   },
-  "include": ["server.js", "supabase.js"],
+  "include": ["server.js", "supabase.js", "turnstile.js", "brevo.js", "emailTemplates.js"],
   "exclude": ["node_modules"]
 }

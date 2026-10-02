@@ -18,10 +18,10 @@ const experience: Experience[] = [
     },
     {
         key: "experience2",
-        company: " SoftwareGen Technologies",
+        company: "SoftwareGen Technologies",
         position: "Software Developer",
         description: "Built and styled responsive websites for diverse clients using React, JavaScript, and modern CSS frameworks (Tailwind, Bootstrap, SCSS), increasing client satisfaction by 40%. Designed and implemented pixel-perfect interfaces from Figma mockups, ensuring cross-platform consistency and improving UI quality by 30%. Integrated analytics tools (Google Analytics, Tag Manager) to track user behavior and optimize conversion funnels, while performing comprehensive QA testing that reduced user-reported issues by 20%.",
-        startDate: "July 2024",
+        startDate: "Jul 2024",
         endDate: "Jan 2025"
     },
     {
@@ -39,7 +39,7 @@ export default function Experience() {
     <div className="flex flex-col gap-8">
         {/* Title */}
         <div className="relative w-fit">
-            <p className="text-3xl font-semibold text-text w-fit">Experience<span className="text-emerald-600 text-5xl">.</span></p>
+            <h2 className="text-3xl font-semibold text-text w-fit">Experience<span className="text-emerald-600 text-5xl">.</span></h2>
         </div>
         {/* Cards */}
         <div className="grid grid-cols-1 gap-4">
@@ -47,7 +47,7 @@ export default function Experience() {
                 experience.map((exp) => (
                     <div key={exp.key} className="group flex flex-col gap-2 p-6 bg-black/5 rounded-2xl cursor-default border border-transparent hover:border-emerald-200 transition-colors duration-500">
                         <div className="flex sm:flex-row flex-col justify-between">
-                            <p className="text-lg font-medium text-text group-hover:text-emerald-600 transition-colors duration-500">{exp.company}</p>
+                            <h3 className="text-lg font-medium text-text group-hover:text-emerald-600 transition-colors duration-500">{exp.company}</h3>
                             <p className="text-sm text-text/70 sm:mt-0 mt-2">{exp.startDate} - {exp.endDate}</p>
                         </div>
                         <p className="text-sm text-text/70">{exp.position}</p>

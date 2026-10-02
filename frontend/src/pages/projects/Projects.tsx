@@ -1,9 +1,7 @@
 import HoverTitle from "../../components/HoverTitle";
 import JobsBoard from "../../assets/images/jobsBoard.png"
 import ShieldX from "../../assets/images/shieldx.png"
-import { techStack } from "../../constants/techStack";
-
-type TechStackKey = keyof typeof techStack;
+import { techStack, type TechStackKey } from "../../constants/techStack";
 
 type Project = {
     key: string;
@@ -27,7 +25,7 @@ const projects: Project[] = [
     {
         key: "shieldX",
         name: "ShieldX",
-        description: "Developed a full-stack password manager with React 19, TypeScript, and Supabase, implementing JWT-based authentication, user-scoped access control, and client-side AES-GCM encryption with PBKDF2 key derivation. Built vault CRUD operations with reveal/hide and lock/unlock flows, maintaining security separation between authentication, API access, and browserbased decryption with session-scoped keys.",
+        description: "Developed a full-stack password manager with React 19, TypeScript, and Supabase, implementing JWT-based authentication, user-scoped access control, and client-side AES-GCM encryption with PBKDF2 key derivation. Built vault CRUD operations with reveal/hide and lock/unlock flows, maintaining security separation between authentication, API access, and browser-based decryption with session-scoped keys.",
         image: ShieldX,
         link: "https://shieldx-protect.vercel.app/login",
         techStack: ['react', 'typescript', 'express', 'restapi', 'supabase', 'webcrypto', 'tailwindcss'],
@@ -39,7 +37,7 @@ export default function Projects() {
     <div className="flex flex-col gap-8">
         {/* Title */}
         <div className="relative w-fit">
-            <p className="text-3xl font-semibold text-text w-fit">Projects<span className="text-emerald-600 text-5xl">.</span></p>
+            <h2 className="text-3xl font-semibold text-text w-fit">Projects<span className="text-emerald-600 text-5xl">.</span></h2>
         </div>
         {/* Cards */}
         <div className="relative sm:p-10 p-2 overflow-hidden">
@@ -50,9 +48,10 @@ export default function Projects() {
             <div className="relative grid grid-cols-1 gap-10">
         {
             projects.map((project) => (
-                <div key={project.key} className="flex md:flex-row flex-col gap-5 items-center justify-between group" onClick={() => window.open(project.link, "_blank")} data-cursor="pointer">
+                <a key={project.key} href={project.link} target="_blank" rel="noopener noreferrer" className="flex md:flex-row flex-col gap-5 items-center justify-between group">
                     <div className="flex flex-col">
                         <HoverTitle
+                            as="h3"
                             title={project.name}
                             className="justify-end"
                             titleClassName="text-xl font-semibold"
@@ -66,14 +65,14 @@ export default function Projects() {
                         {
                             project.techStack.map((tech) => (
                                 <div key={tech} className="flex items-center gap-1 border border-emerald-600 bg-white rounded-full px-2 py-1">
-                                    <img src={techStack[tech]?.icon} alt={techStack[tech]?.label} className="w-4 h-4" />
-                                    <p className="text-xs text-text/70">{techStack[tech]?.label}</p>
+                                    <img src={techStack[tech].icon} alt="" className="w-4 h-4" />
+                                    <p className="text-xs text-text/70">{techStack[tech].label}</p>
                                 </div>
                             ))
                         }
                         </div>
                     </div>
-                </div>
+                </a>
             ))
         }
             </div>

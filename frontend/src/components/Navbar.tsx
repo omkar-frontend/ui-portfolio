@@ -1,6 +1,6 @@
-import { Link, useLocation } from "react-router-dom";
-import { useState } from "react";
-import { Menu } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { contactLinks } from "../constants/contactLinks";
 
 function ActiveDot({ active }: { active: boolean }) {
@@ -24,6 +24,7 @@ function NavItem({
   return (
     <a
       href={href}
+      aria-current={active ? "true" : undefined}
       className={`group flex flex-col items-center gap-1.5 text-sm transition-colors text-text`}
     >
       <span>{children}</span>
@@ -32,19 +33,66 @@ function NavItem({
   );
 }
 
-const mobileNavItems = [
-  { label: "Home", href: "/" },
-  { label: "Experience", href: "#experience" },
-  { label: "Projects", href: "#projects" },
-  { label: "Designs", href: "#designs" },
-  { label: "Articles", href: "#articles" },
-  { label: "Connect", href: "#connect" },
+const navItems = [
+  { id: "home", label: "Home", href: "/" },
+  { id: "experience", label: "Experience", href: "#experience" },
+  { id: "projects", label: "Projects", href: "#projects" },
+  { id: "designs", label: "Designs", href: "#designs" },
+  { id: "articles", label: "Articles", href: "#articles" },
+  { id: "connect", label: "Connect", href: "#connect" },
 ] as const;
 
-export default function Navbar() {
-  const { pathname, hash } = useLocation();
-  const homeActive = pathname === "/" && hash === "";
+type SectionId = (typeof navItems)[number]["id"];
 
+// Tracks which section is in view so the nav highlights it while scrolling.
+function useActiveSection(): SectionId {
+  const [active, setActive] = useState<SectionId>("home");
+
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    const visible = new Set<string>();
+    const atBottom = () =>
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+
+    const update = () => {
+      // The last section is often too short to reach the band, so the bottom of the page counts as it.
+      if (atBottom()) {
+        setActive(navItems[navItems.length - 1].id);
+        return;
+      }
+      // The last section in page order that is inside the band wins.
+      const current = [...navItems].reverse().find((item) => visible.has(item.id));
+      if (current) setActive(current.id);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        });
+        update();
+      },
+      // A thin band around 30% from the top of the viewport.
+      { rootMargin: "-30% 0px -69% 0px" }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  return active;
+}
+
+export default function Navbar() {
+  const activeSection = useActiveSection();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const toggleMenu = () => {
@@ -55,31 +103,42 @@ export default function Navbar() {
     setIsMenuOpen(false);
   };
 
+  // Stop the page behind the mobile menu from scrolling, and let Escape close it.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isMenuOpen]);
+
   return (
-    <nav className="bg-bg text-text px-5 sm:py-6 py-3 sticky top-0 z-10">
+    <nav className="bg-bg text-text px-5 sm:py-6 py-3 sticky top-0 z-10" aria-label="Main">
       <div className="sm:flex hidden justify-center gap-16 text-sm">
-        <Link
-          to="/"
-          className={`group flex flex-col items-center gap-1.5 text-sm transition-colors text-text`}
-        >
-          <span>Home</span>
-          <ActiveDot active={homeActive} />
-        </Link>
-        <NavItem active={hash === "#experience"} href="#experience">
-          Experience
-        </NavItem>
-        <NavItem active={hash === "#projects"} href="#projects">
-          Projects
-        </NavItem>
-        <NavItem active={hash === "#designs"} href="#designs">
-          Designs
-        </NavItem>
-        <NavItem active={hash === "#articles"} href="#articles">
-          Articles
-        </NavItem>
-        <NavItem active={hash === "#connect"} href="#connect">
-          Connect
-        </NavItem>
+        {navItems.map((item) =>
+          item.id === "home" ? (
+            <Link
+              key={item.id}
+              to="/"
+              onClick={() => window.scrollTo({ top: 0 })}
+              aria-current={activeSection === "home" ? "true" : undefined}
+              className={`group flex flex-col items-center gap-1.5 text-sm transition-colors text-text`}
+            >
+              <span>{item.label}</span>
+              <ActiveDot active={activeSection === "home"} />
+            </Link>
+          ) : (
+            <NavItem key={item.id} active={activeSection === item.id} href={item.href}>
+              {item.label}
+            </NavItem>
+          )
+        )}
       </div>
 
       <div className="sm:hidden flex justify-end">
@@ -87,6 +146,7 @@ export default function Navbar() {
           type="button"
           onClick={toggleMenu}
           aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           className="p-1.5 bg-black/10 rounded-lg"
         >
@@ -97,8 +157,9 @@ export default function Navbar() {
       </div>
 
       <div
+        id="mobile-menu"
         className={`fixed inset-0 z-100 sm:hidden transition-opacity duration-500 max-h-[calc(100dvh)] overflow-hidden ${isMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
-        aria-hidden={!isMenuOpen}
+        inert={!isMenuOpen}
       >
         <div
           className={`absolute inset-0 flex w-full flex-col bg-bg px-5`}
@@ -110,21 +171,24 @@ export default function Navbar() {
               aria-label="Close menu"
               className="p-1.5 bg-black/10 rounded-lg"
             >
-              <Menu className="w-5 h-5 text-neutral-700" />
+              <X className="w-5 h-5 text-neutral-700" />
             </button>
           </div>
 
-          <nav className="flex flex-col gap-6 pt-4">
-            {mobileNavItems.map((item) => {
-              const isHome = item.href === "/";
-              const active = isHome ? homeActive : hash === item.href;
+          <div className="flex flex-col gap-6 pt-4">
+            {navItems.map((item) => {
+              const active = activeSection === item.id;
 
-              if (isHome) {
+              if (item.id === "home") {
                 return (
                   <Link
-                    key={item.label}
+                    key={item.id}
                     to="/"
-                    onClick={closeMenu}
+                    onClick={() => {
+                      closeMenu();
+                      window.scrollTo({ top: 0 });
+                    }}
+                    aria-current={active ? "true" : undefined}
                     className="group flex items-center gap-3 text-sm text-text transition-colors"
                   >
                     <ActiveDot active={active} />
@@ -135,9 +199,10 @@ export default function Navbar() {
 
               return (
                 <a
-                  key={item.label}
+                  key={item.id}
                   href={item.href}
                   onClick={closeMenu}
+                  aria-current={active ? "true" : undefined}
                   className="group flex items-center gap-3 text-sm text-text transition-colors"
                 >
                   <ActiveDot active={active} />
@@ -145,7 +210,7 @@ export default function Navbar() {
                 </a>
               );
             })}
-          </nav>
+          </div>
 
           <div className="mt-auto mb-20 flex gap-4 pt-10">
             {contactLinks.map((link) => (

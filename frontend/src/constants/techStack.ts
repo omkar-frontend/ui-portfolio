@@ -1,5 +1,6 @@
 import ReactLogo from "../assets/logo/react.svg";
 import TypeScriptLogo from "../assets/logo/typescript.svg";
+import JavaScriptLogo from "../assets/logo/javascript.svg";
 import NodeLogo from "../assets/logo/node.svg";
 import ExpressLogo from "../assets/logo/express.svg";
 import SqlLogo from "../assets/logo/sql.svg";
@@ -20,6 +21,10 @@ export const techStack = {
     typescript: {
         label: "TypeScript",
         icon: TypeScriptLogo
+    },
+    javascript: {
+        label: "JavaScript",
+        icon: JavaScriptLogo
     },
     node: {
         label: "Node.js",
@@ -61,6 +66,10 @@ export const techStack = {
         label: "Redux",
         icon: ReduxLogo
     },
+    sql: {
+        label: "SQL",
+        icon: SqlLogo
+    },
     mysql: {
         label: "MySQL",
         icon: SqlLogo
@@ -70,3 +79,5 @@ export const techStack = {
         icon: GeminiLogo
     }
 }
+
+export type TechStackKey = keyof typeof techStack;

@@ -2,22 +2,74 @@ import { useEffect, useRef, useState } from "react";
 
 const LERP = 0.18;
 
+// The cursor's normal accent (emerald-600). It switches to black or white on backgrounds where it would blend in.
+const ACCENT: RGB = [5, 150, 105];
+const MIN_CONTRAST = 3;
+
+type RGB = [number, number, number];
+
+let colorCtx: CanvasRenderingContext2D | null = null;
+
+// Converts any CSS colour (rgb, oklch, …) to RGBA by painting it onto a 1×1 canvas.
+function toRgba(color: string): [number, number, number, number] | null {
+  colorCtx ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!colorCtx) return null;
+  colorCtx.clearRect(0, 0, 1, 1);
+  colorCtx.fillStyle = "#000";
+  colorCtx.fillStyle = color;
+  colorCtx.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = colorCtx.getImageData(0, 0, 1, 1).data;
+  return [r, g, b, a / 255];
+}
+
+// The first mostly-opaque background colour at or above `el`.
+function backgroundBehind(el: Element | null): RGB {
+  for (let node = el; node; node = node.parentElement) {
+    const rgba = toRgba(getComputedStyle(node).backgroundColor);
+    if (rgba && rgba[3] >= 0.5) return [rgba[0], rgba[1], rgba[2]];
+  }
+  return [255, 255, 255];
+}
+
+function luminance([r, g, b]: RGB): number {
+  const [lr, lg, lb] = [r, g, b].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+}
+
+function contrast(a: RGB, b: RGB): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// null keeps the accent; otherwise black or white, whichever stands out more.
+function cursorColorFor(el: Element | null): string | null {
+  const bg = backgroundBehind(el);
+  if (contrast(ACCENT, bg) >= MIN_CONTRAST) return null;
+  return contrast([0, 0, 0], bg) >= contrast([255, 255, 255], bg) ? "#000000" : "#ffffff";
+}
+
 export default function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const position = useRef({ x: 0, y: 0 });
   const target = useRef({ x: 0, y: 0 });
-  const frame = useRef<number>(0);
+  const frame = useRef<number | null>(null);
   const visibleRef = useRef(false);
   const [visible, setVisible] = useState(false);
   const [interactive, setInteractive] = useState(false);
   const [textMode, setTextMode] = useState(false);
   const [disabledMode, setDisabledMode] = useState(false);
+  const [contrastColor, setContrastColor] = useState<string | null>(null);
 
   useEffect(() => {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     if (coarse) return;
 
     document.documentElement.classList.add("custom-cursor-active");
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const updateCursorMode = (x: number, y: number) => {
       const el = document.elementFromPoint(x, y);
@@ -39,13 +91,19 @@ export default function CustomCursor() {
       setTextMode(isText);
       setDisabledMode(isDisabled);
       setInteractive(isInteractive);
+      setContrastColor(isText || isInteractive ? cursorColorFor(el) : null);
     };
 
     const onMove = (e: MouseEvent) => {
       target.current = { x: e.clientX, y: e.clientY };
+      if (!visibleRef.current) {
+        // Jump straight to the pointer on first appearance instead of gliding in from the corner.
+        position.current = { ...target.current };
+      }
       visibleRef.current = true;
       setVisible(true);
       updateCursorMode(e.clientX, e.clientY);
+      startAnimation();
     };
 
     const onLeave = () => {
@@ -57,30 +115,45 @@ export default function CustomCursor() {
       updateCursorMode(target.current.x, target.current.y);
     };
 
+    // Runs only while the cursor is catching up to the pointer, then stops until the next move.
     const animate = () => {
-      position.current.x += (target.current.x - position.current.x) * LERP;
-      position.current.y += (target.current.y - position.current.y) * LERP;
+      const dx = target.current.x - position.current.x;
+      const dy = target.current.y - position.current.y;
+      const settled = reducedMotion.matches || Math.abs(dx) + Math.abs(dy) < 0.1;
+
+      if (settled) {
+        position.current = { ...target.current };
+      } else {
+        position.current.x += dx * LERP;
+        position.current.y += dy * LERP;
+      }
 
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${position.current.x}px, ${position.current.y}px, 0)`;
       }
 
-      frame.current = requestAnimationFrame(animate);
+      frame.current = settled ? null : requestAnimationFrame(animate);
     };
+
+    function startAnimation() {
+      if (frame.current === null) frame.current = requestAnimationFrame(animate);
+    }
 
     window.addEventListener("mousemove", onMove);
     window.addEventListener("scroll", onViewportChange, { passive: true });
     window.addEventListener("resize", onViewportChange);
+    // Hover backgrounds fade in, so check the colour again once a transition finishes.
+    document.addEventListener("transitionend", onViewportChange);
     document.addEventListener("mouseleave", onLeave);
-    frame.current = requestAnimationFrame(animate);
 
     return () => {
       document.documentElement.classList.remove("custom-cursor-active");
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("scroll", onViewportChange);
       window.removeEventListener("resize", onViewportChange);
+      document.removeEventListener("transitionend", onViewportChange);
       document.removeEventListener("mouseleave", onLeave);
-      cancelAnimationFrame(frame.current);
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
     };
   }, []);
 
@@ -88,6 +161,7 @@ export default function CustomCursor() {
     <div
       ref={cursorRef}
       aria-hidden
+      style={contrastColor ? ({ "--cursor-accent": contrastColor } as React.CSSProperties) : undefined}
       className={`custom-cursor ${visible ? "custom-cursor--visible" : ""} ${interactive ? "custom-cursor--interactive" : ""} ${textMode ? "custom-cursor--text" : ""} ${disabledMode ? "custom-cursor--disabled" : ""}`}
     >
       <svg

@@ -61,15 +61,16 @@ export default function Designs() {
         <div className="flex flex-col gap-8">
             {/* Title */}
             <div className="relative w-fit">
-                <p className="text-3xl font-semibold text-text w-fit">Designs<span className="text-emerald-600 text-5xl">.</span></p>
+                <h2 className="text-3xl font-semibold text-text w-fit">Designs<span className="text-emerald-600 text-5xl">.</span></h2>
             </div>
             {/* Cards */}
             <div className="grid xl:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-5">
                 {
                     designs.map((design) => (
-                        <div key={design.key} className="rounded-2xl p-4 flex flex-col gap-3 group" style={{ backgroundColor: designColors[design.key].bg }} onClick={() => window.open(design.link, "_blank")} data-cursor="pointer">
+                        <a key={design.key} href={design.link} target="_blank" rel="noopener noreferrer" className="rounded-2xl p-4 flex flex-col gap-3 group" style={{ backgroundColor: designColors[design.key].bg }}>
                             <div className="flex flex-col justify-end items-end gap-1">
                                 <HoverTitle
+                                    as="h3"
                                     title={design.name}
                                     titleClassName="text-xl font-semibold text-white"
                                     arrowClassName="text-white"
@@ -77,7 +78,7 @@ export default function Designs() {
                                 <img src={design.image} alt={design.name} className="w-full sm:h-full h-52 sm:object-contain object-cover border border-black/10 rounded-2xl" />
                             </div>
                             <p className="text-sm w-full" style={{ color: designColors[design.key].text }}>{design.description}</p>
-                        </div>
+                        </a>
                     ))
                 }
             </div>
