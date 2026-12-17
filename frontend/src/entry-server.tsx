@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router-dom";
 import { routes } from "./routes";
-import { projects } from "./constants/projects";
+import { caseStudyProjects } from "./constants/projects";
 
 export type PageMeta = { title: string; description: string };
 
@@ -14,11 +14,11 @@ const defaultMeta: PageMeta = {
 // Every page that gets its own HTML file at build time.
 export const pages: { path: string; meta: PageMeta }[] = [
   { path: "/", meta: defaultMeta },
-  ...projects.map((project) => ({
+  ...caseStudyProjects.map((project) => ({
     path: `/projects/${project.slug}`,
     meta: {
       title: `${project.name}: case study | Omkar Bokil`,
-      description: `${project.tagline}. ${project.caseStudy.solution}`,
+      description: `${project.tagline}. ${project.caseStudy?.solution ?? ""}`,
     },
   })),
   { path: "/404", meta: { title: "Page not found | Omkar Bokil", description: defaultMeta.description } },

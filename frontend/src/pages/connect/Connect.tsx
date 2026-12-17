@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import axios from "axios";
 import { contactLinks } from "../../constants/contactLinks";
 import toast from "react-hot-toast";
 import Turnstile, { type TurnstileHandle } from "../../components/Turnstile";
@@ -69,7 +68,16 @@ export default function Connect() {
     const payload = { ...form, turnstileToken };
 
     try {
-      await axios.post(`${import.meta.env.VITE_BACKEND_URL}/connection`, payload);
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/connection`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        // The backend sends a readable reason, e.g. when the rate limit is hit.
+        const { error } = await res.json().catch(() => ({ error: undefined }));
+        throw new Error(error ?? "Failed to send message");
+      }
 
       track("message_sent");
       toast.success("Message sent successfully", {
@@ -84,7 +92,7 @@ export default function Connect() {
       }, 10000);
     } catch (error) {
       console.error(error);
-      toast.error("Failed to send message", {
+      toast.error(error instanceof Error ? error.message : "Failed to send message", {
         ...toastOptions,
         className: errorToastClass,
       });

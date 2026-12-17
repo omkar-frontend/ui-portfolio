@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import HoverTitle from "../../components/HoverTitle"
 
 type Article = {
@@ -12,6 +11,14 @@ type Article = {
 
 // Shown in the pre-rendered page and whenever the live Medium feed can't be loaded.
 const fallbackArticles: Article[] = [
+    {
+        key: "article3",
+        title: "Is AI Killing the Junior Developer Role?",
+        description: "Everyone has a loud opinion on whether AI has ended the junior developer. Here's what I think is actually going on: AI isn't replacing the developer so much as the on-ramp that used to train them.",
+        link: "https://medium.com/@omkar.frontenddev/is-ai-killing-the-junior-developer-role-or-just-the-on-ramp-7272efe852cf",
+        // Midday UTC so the date shows as the 17th in every time zone.
+        publishedAt: "2026-12-17T12:00:00Z"
+    },
     {
         key: "article1",
         title: "UI Consistency",
@@ -37,10 +44,15 @@ export default function Articles() {
 
     useEffect(() => {
         const controller = new AbortController();
-        axios
-            .get<Article[]>(`${import.meta.env.VITE_BACKEND_URL}/articles`, { signal: controller.signal, timeout: 8000 })
-            .then(({ data }) => {
-                if (Array.isArray(data) && data.length > 0) setArticles(data);
+        fetch(`${import.meta.env.VITE_BACKEND_URL}/articles`, {
+            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+        })
+            .then((res) => (res.ok ? (res.json() as Promise<Article[]>) : Promise.reject(new Error(String(res.status)))))
+            .then((data) => {
+                if (!Array.isArray(data) || data.length === 0) return;
+                // Medium's feed can lag behind a new post, so keep listed articles it doesn't have yet.
+                const missing = fallbackArticles.filter((f) => !data.some((d) => d.link === f.link));
+                setArticles([...missing, ...data]);
             })
             .catch(() => {
                 // Keep the fallback list.
@@ -70,8 +82,8 @@ export default function Articles() {
                             <HoverTitle
                                 as="h3"
                                 title={article.title}
-                                titleClassName="text-lg font-semibold"
-                                className="justify-end text-nowrap"
+                                titleClassName="text-base font-semibold truncate min-w-0"
+                                className="justify-end min-w-0"
                             />
                             <div className="p-5 bg-text/5 rounded-2xl flex flex-col gap-3 h-full">
                                 <p className="text-sm line-clamp-4 text-ellipsis overflow-hidden">{article.description}</p>

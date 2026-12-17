@@ -168,7 +168,7 @@ function leadNotification({ name, email, message }) {
 }
 
 // Confirmation sent to the visitor.
-function autoReply({ name, message }) {
+function autoReply({ name }) {
   const firstName = firstNameOf(name);
 
   const html = layout({
@@ -181,7 +181,6 @@ function autoReply({ name, message }) {
           ? "In the meantime, you're welcome to explore more of my work."
           : `In the meantime, you're welcome to explore more of my work on <a href="${GITHUB_URL}" style="color:${C.accent};text-decoration:none;">GitHub</a>.`
       )}
-      ${messageBlock(message, "Your message")}
       ${SITE_URL ? button(SITE_URL, "View my portfolio") : ""}
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;border-top:1px solid ${C.border};">
         <tr>
@@ -199,9 +198,6 @@ function autoReply({ name, message }) {
     `Thanks for reaching out, ${firstName}`,
     "",
     "I've received your message and appreciate you taking the time to get in touch. I'll read it carefully and get back to you within a day or two.",
-    "",
-    "Your message:",
-    message,
     "",
     "Best regards,",
     SIGNATURE,

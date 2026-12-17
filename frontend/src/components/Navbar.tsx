@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Command, Menu, Moon, Sun, X } from "lucide-react";
 import { contactLinks } from "../constants/contactLinks";
+import { sections, type SectionId } from "../constants/sections";
 import { toggleTheme } from "../lib/theme";
 import { OPEN_COMMAND_PALETTE } from "./CommandPalette";
 
@@ -61,24 +62,17 @@ function CommandButton() {
   );
 }
 
-const navItems = [
-  { id: "home", label: "Home", href: "/" },
-  // { id: "about", label: "About", href: "#about" },
-  { id: "experience", label: "Experience", href: "#experience" },
-  { id: "projects", label: "Projects", href: "#projects" },
-  { id: "designs", label: "Designs", href: "#designs" },
-  { id: "articles", label: "Articles", href: "#articles" },
-  { id: "connect", label: "Connect", href: "#connect" },
-] as const;
-
-type SectionId = (typeof navItems)[number]["id"];
+const navItems = sections.map((section) => ({
+  ...section,
+  href: section.id === "home" ? "/" : `#${section.id}`,
+}));
 
 // Tracks which section is in view so the nav highlights it while scrolling.
 function useActiveSection(pathname: string): SectionId {
   const [active, setActive] = useState<SectionId>("home");
 
   useEffect(() => {
-    const sections = navItems
+    const elements = navItems
       .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => el !== null);
 
@@ -109,7 +103,7 @@ function useActiveSection(pathname: string): SectionId {
       { rootMargin: "-30% 0px -69% 0px" }
     );
 
-    sections.forEach((section) => observer.observe(section));
+    elements.forEach((el) => observer.observe(el));
     window.addEventListener("scroll", update, { passive: true });
     return () => {
       observer.disconnect();

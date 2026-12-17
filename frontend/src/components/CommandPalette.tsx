@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Copy, FileText, Hash, Moon, Search } from "lucide-react";
 import toast from "react-hot-toast";
 import { contactLinks } from "../constants/contactLinks";
-import { projects } from "../constants/projects";
+import { sections } from "../constants/sections";
+import { caseStudyProjects } from "../constants/projects";
 import { profile } from "../constants/profile";
 import { cvUrl } from "../constants/cv";
 import { toggleTheme } from "../lib/theme";
@@ -19,16 +20,6 @@ type Command = {
   icon: ComponentType<{ className?: string }>;
   run: () => void;
 };
-
-const sections = [
-  { id: "home", label: "Home" },
-  // { id: "about", label: "About" },
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "designs", label: "Designs" },
-  { id: "articles", label: "Articles" },
-  { id: "connect", label: "Connect" },
-];
 
 export default function CommandPalette() {
   const navigate = useNavigate();
@@ -91,7 +82,7 @@ export default function CommandPalette() {
         icon: Hash,
         run: () => goToSection(section.id),
       })),
-      ...projects.map((project) => ({
+      ...caseStudyProjects.map((project) => ({
         id: `project-${project.slug}`,
         group: "Case studies",
         label: project.name,

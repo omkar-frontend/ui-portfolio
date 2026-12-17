@@ -37,12 +37,12 @@ function sendLeadNotification({ name, email, message }) {
 }
 
 // Confirmation sent back to the visitor.
-function sendAutoReply({ name, email, message }) {
+function sendAutoReply({ name, email }) {
   const replyTo = process.env.MAIL_REPLY_TO ? { email: process.env.MAIL_REPLY_TO } : undefined;
   return sendEmail({
     to: { email, name },
     replyTo,
-    ...autoReply({ name, message }),
+    ...autoReply({ name }),
   });
 }
 

@@ -2,6 +2,7 @@ import HoverTitle from "../../components/HoverTitle";
 import UIComponents from "../../assets/images/components.webp";
 import Dashboard from "../../assets/images/dashboard.webp";
 import ChatAppUI from "../../assets/images/chat-app-ui.webp";
+import WorkflowAutomation from "../../assets/images/workflow-automation.webp";
 
 const designColors = {
     design1: {
@@ -17,6 +18,11 @@ const designColors = {
     design3: {
         bg: "#ad2831",
         text: "#f8d5d3",
+        border: "#FFFFFF",
+    },
+    design4: {
+        bg: "#3b2a63",
+        text: "#e0d8f2",
         border: "#FFFFFF",
     },
 } as const;
@@ -53,7 +59,13 @@ const designs: Design[] = [
         image: ChatAppUI,
         link: "https://www.figma.com/make/BDadOVHWd5Zq65jYYyPUGH/Chat-application-UI?fullscreen=1&t=kGstREqxGbaCsSeR-1&code-node-id=0-6",
     },
-
+    {
+        key: "design4",
+        name: "Workflow Automation",
+        description: "Designed a workflow automation app around a node-based canvas, with a searchable node library, conditional branches, and clear error states, so people can build, test, and publish automations without writing code.",
+        image: WorkflowAutomation,
+        link: "https://www.figma.com/design/29c62NEBZvVMWjCor9IIGP/Flowly?node-id=2-336",
+    },
 ];
 
 export default function Designs() {

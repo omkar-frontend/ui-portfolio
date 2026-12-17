@@ -20,6 +20,8 @@ const connectionLimiter = rateLimit({
   limit: 5,
   standardHeaders: "draft-8",
   legacyHeaders: false,
+  // Only count messages that went through, so a typo or a captcha retry does not use up the allowance.
+  skipFailedRequests: true,
   message: { error: "Too many messages, please try again later" },
 });
 
@@ -100,7 +102,7 @@ app.post("/connection", connectionLimiter, async (req, res) => {
     // The message is already saved, so an email failure is logged rather than surfaced to the visitor.
     const results = await Promise.allSettled([
       sendLeadNotification({ name, email, message }),
-      sendAutoReply({ name, email, message }),
+      sendAutoReply({ name, email }),
     ]);
     results
       .filter((r) => r.status === "rejected")
@@ -113,4 +115,8 @@ app.post("/connection", connectionLimiter, async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+}
+
+module.exports = app;

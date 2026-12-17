@@ -21,7 +21,7 @@ export default function ProjectDetail() {
     track("case_study_opened", { project: project.slug });
   }, [project]);
 
-  if (!project) return <NotFound />;
+  if (!project?.caseStudy) return <NotFound />;
 
   const { caseStudy } = project;
 
@@ -77,12 +77,14 @@ export default function ProjectDetail() {
           </dl>
         </header>
 
-        <img
-          src={project.image}
-          alt={`${project.name} screenshot`}
-          decoding="async"
-          className="w-full rounded-2xl border border-text/10"
-        />
+        {project.image && (
+          <img
+            src={project.image}
+            alt={`${project.name} screenshot`}
+            decoding="async"
+            className="w-full rounded-2xl border border-text/10"
+          />
+        )}
 
         <section className="grid md:grid-cols-2 grid-cols-1 gap-8">
           <div className="flex flex-col gap-3">

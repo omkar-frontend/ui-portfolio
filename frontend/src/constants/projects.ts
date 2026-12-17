@@ -1,5 +1,6 @@
 import JobsBoard from "../assets/images/jobsBoard.webp";
 import ShieldX from "../assets/images/shieldx.webp";
+import Callback from "../assets/images/callback.webp";
 import type { TechStackKey } from "./techStack";
 
 export type Project = {
@@ -7,11 +8,13 @@ export type Project = {
   name: string;
   tagline: string;
   description: string;
-  image: string;
+  // Missing images get a gradient placeholder.
+  image?: string;
   live: string;
   repo?: string;
   techStack: TechStackKey[];
-  caseStudy: {
+  // Projects with a case study get their own page; the rest show as cards only.
+  caseStudy?: {
     role: string;
     problem: string;
     solution: string;
@@ -27,7 +30,7 @@ export const projects: Project[] = [
   {
     slug: "jobs-board",
     name: "Jobs Board",
-    tagline: "Five job boards, one search, and a resume tailored to every role",
+    tagline: "Five job boards in one search, with a CV-based jobs feed, a resume tailored to each role, and a drag-and-drop builder to refine it",
     description:
       "Built a full-stack job platform with React, TypeScript, and Express that searches Adzuna, Google Jobs (SerpAPI), Himalayas, Remotive, and JSearch from one place, with filters specific to each portal. An LLM parses uploaded CVs to surface relevant jobs and writes resumes tailored to a chosen role, which users refine in a drag-and-drop resume builder. A secure Express proxy keeps every API key server-side, with caching, tiered rate limits, and Supabase auth.",
     image: JobsBoard,
@@ -91,7 +94,7 @@ export const projects: Project[] = [
   {
     slug: "shieldx",
     name: "ShieldX",
-    tagline: "A zero-knowledge password manager that encrypts in your browser",
+    tagline: "A zero-knowledge password manager that encrypts in your browser with AES-256, with biometric unlock and encrypted export",
     description:
       "Developed a full-stack password manager with React 19, TypeScript, and Supabase, where every password and username is encrypted in the browser with AES-256-GCM using a key derived from the master password with PBKDF2 (600k iterations). Built vault CRUD with categories, trash, a password generator, encrypted import/export and biometric unlock via WebAuthn, with auto-lock and clipboard clearing to keep decrypted secrets short-lived.",
     image: ShieldX,
@@ -157,8 +160,74 @@ export const projects: Project[] = [
       ],
     },
   },
+  {
+    slug: "callback",
+    name: "Callback",
+    tagline: "Job tracker with a kanban board, interview rounds, follow-up reminders and a dashboard showing which channels actually get replies",
+    description:
+      "Tracks every application from wishlist to offer on a drag-and-drop kanban board, with interview rounds and recruiter contacts per application, follow-up reminders, and a dashboard showing which channels actually get replies. An Express API verifies Supabase tokens and row-level security keeps each user's data private.",
+    image: Callback,
+    live: "https://callback-ui.vercel.app/",
+    repo: "https://github.com/omkar-frontend/jobs-tracker",
+    techStack: ["react", "typescript", "express", "tailwindcss", "supabase"],
+    caseStudy: {
+      role: "Solo project: design, frontend, backend and database",
+      problem:
+        "Job hunting quickly turns into a pile of tabs and spreadsheet rows. It's easy to lose track of which applications are active, when an interview is coming up, whom you promised to follow up with, and, most importantly, which sources are actually getting replies.",
+      solution:
+        "Callback tracks every application from wishlist to offer on a kanban board you drag cards across. Each application holds its interview rounds, recruiter contacts, notes and next step, and a dashboard shows your weekly pace, funnel and reply rate per source. Reminders arrive as push notifications.",
+      architecture: [
+        {
+          title: "React client",
+          detail: "React 19, TypeScript, Vite and Tailwind v4 with shadcn/ui. Forms are validated in the app with zod, with errors shown under each field. The browser owns the Supabase session, but all data goes through the API.",
+        },
+        {
+          title: "Express API",
+          detail: "Verifies each bearer token with Supabase (cached for 60 seconds), then forwards the same token to PostgREST, so every query runs as the signed-in user. No service-role key is used in the process that answers browsers.",
+        },
+        {
+          title: "Supabase Postgres",
+          detail: "Its own job_tracker schema holds profiles, applications, status events, interviews and contacts. Grants plus row-level security policies enforce ownership, and a pipeline_stats function returns everything the dashboard draws in one call.",
+        },
+        {
+          title: "Notification job",
+          detail: "The API only stores which devices want notifications. A scheduled GitHub Actions job runs every 30 minutes and sends web push, so the service-role and VAPID private keys stay out of the web-facing process.",
+        },
+      ],
+      highlights: [
+        "Drag-and-drop kanban board with a Move to menu for touch screens",
+        "Interview rounds, contacts and a status history per application",
+        "Dashboard with weekly goal, funnel and reply rate per source",
+        "Web push reminders with quiet hours",
+        "Role and location suggestions while typing",
+        "CSV export of all applications",
+        "Light, dark and system themes without a flash on load",
+        "Installable as an app, with a service worker",
+      ],
+      challenges: [
+        {
+          title: "Letting the database hold the line",
+          detail: "If the API has a bug, the database still enforces ownership. Child tables reference an application by id and owner together, so even with your own user id you can't attach an interview to someone else's application. Status history can't be forged: rows are written only by a trigger when a status changes, so the funnel is something the database recorded.",
+        },
+        {
+          title: "Reordering without rewriting the column",
+          detail: "Each card has a position, and a move writes only that one row, using the midpoint between its new neighbours. Dragging a card across columns or reordering within one is a single update instead of renumbering everything.",
+        },
+        {
+          title: "Reminders that respect sleep",
+          detail: "An interview reminder goes out about 12 hours before the start, but never between 10 pm and 8 am in the person's own time zone. If the 12-hour mark falls in quiet hours, it goes at 10 pm the evening before. Moving an interview earns a fresh reminder, and cancelled ones get none. The rules live in SQL and were tested against fixed times.",
+        },
+        {
+          title: "Searching 148,000 cities cheaply",
+          detail: "Location suggestions come from a compact, pre-sorted city file searched on the server, so the data never reaches the browser bundle. The first search takes about 70 ms and later ones a few milliseconds, at roughly 13 MB of server memory.",
+        },
+      ],
+    },
+  },
 ];
 
+export const caseStudyProjects = projects.filter((project) => project.caseStudy);
+
 export function findProject(slug: string | undefined): Project | undefined {
-  return projects.find((project) => project.slug === slug);
+  return caseStudyProjects.find((project) => project.slug === slug);
 }

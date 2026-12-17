@@ -1,6 +1,11 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 export default function NotFound() {
+  useEffect(() => {
+    document.title = "Page not found | Omkar Bokil";
+  }, []);
+
   return (
     <main className="min-h-[calc(100vh-8rem)] bg-bg text-text px-5 flex flex-col items-center justify-center gap-4 text-center">
       <p className="text-sm font-medium text-emerald-600">404</p>

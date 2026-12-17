@@ -10,6 +10,14 @@ const ssrDir = path.resolve("dist-ssr");
 const env = loadEnv("production", process.cwd(), "VITE_");
 const siteUrl = (process.env.VITE_SITE_URL ?? env.VITE_SITE_URL ?? "").replace(/\/$/, "");
 
+// A missing value breaks the contact form or the social previews without any visible error, so stop the build.
+const required = ["VITE_BACKEND_URL", "VITE_TURNSTILE_SITE_KEY", "VITE_SITE_URL"];
+const missing = required.filter((name) => !(process.env[name] ?? env[name]));
+if (missing.length) {
+  console.error(`Missing build env: ${missing.join(", ")}. Set them in the host or in frontend/.env.`);
+  process.exit(1);
+}
+
 const { render, pages } = await import(pathToFileURL(path.join(ssrDir, "entry-server.js")).href);
 const template = await readFile(path.join(dist, "index.html"), "utf8");
 
@@ -65,7 +73,7 @@ await writeFile(
   `User-agent: *\nAllow: /\n${siteUrl ? `\nSitemap: ${siteUrl}/sitemap.xml\n` : ""}`
 );
 
-if (siteUrl) {
+{
   const today = new Date().toISOString().slice(0, 10);
   const urls = indexable
     .map((page) => `  <url>\n    <loc>${siteUrl}${page.path === "/" ? "/" : page.path}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`)
@@ -75,8 +83,6 @@ if (siteUrl) {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
   );
   console.log("wrote robots.txt and sitemap.xml");
-} else {
-  console.warn("VITE_SITE_URL is not set: skipped sitemap.xml, canonical, og:url and og:image tags.");
 }
 
 await rm(ssrDir, { recursive: true, force: true });

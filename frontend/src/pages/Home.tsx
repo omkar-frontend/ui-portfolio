@@ -3,15 +3,15 @@ import { Link, useLocation } from "react-router-dom";
 import Experience from "./experience/Experience";
 import Projects from "./projects/Projects";
 import Designs from "./designs/Designs";
+import Certifications from "./certifications/Certifications";
 import Articles from "./articles/Articles";
 import Connect from "./connect/Connect";
-// About is hidden for now; uncomment this, the section below, and its nav/palette entries to bring it back.
-// import About from "./about/About";
 import Testimonials from "./testimonials/Testimonials";
 import HoverTitle from "../components/HoverTitle";
 import Reveal from "../components/Reveal";
 import { cvUrl } from "../constants/cv";
 import { profile } from "../constants/profile";
+import { caseStudyProjects } from "../constants/projects";
 import { testimonials } from "../constants/testimonials";
 import { techStack, type TechStackKey } from "../constants/techStack";
 import { track } from "../lib/analytics";
@@ -41,25 +41,19 @@ type RecentWork = {
 }
 
 const recentWork: RecentWork[] = [
-  {
-    key: "jobsBoard",
-    name: "Jobs Board",
+  ...caseStudyProjects.slice(0, 2).map((project) => ({
+    key: project.slug,
+    name: project.name,
     type: "Case study",
-    link: "/projects/jobs-board"
-  },
-  {
-    key: "ShieldX",
-    name: "ShieldX",
-    type: "Case study",
-    link: "/projects/shieldx"
-  },
+    link: `/projects/${project.slug}`,
+  })),
   {
     key: "uiconsistency",
     name: "UI Consistency",
     type: "Article",
-    link: "https://medium.com/@omkar.frontenddev/ui-consistency-c7b52377b691"
-  }
-]
+    link: "https://medium.com/@omkar.frontenddev/ui-consistency-c7b52377b691",
+  },
+];
 
 const recentWorkClass = "flex items-center p-3 border border-text/10 rounded-xl justify-between gap-3 w-full cursor-pointer hover:border-emerald-600 transition-colors duration-500 group";
 
@@ -149,13 +143,6 @@ export default function Home() {
               </div>
             </div>
           </div>
-          {/* About (hidden for now)
-          <Reveal>
-            <section id="about" className="scroll-mt-20">
-              <About />
-            </section>
-          </Reveal>
-          */}
           {/* Experience */}
           <Reveal>
             <section id="experience" className="scroll-mt-20">
@@ -172,6 +159,12 @@ export default function Home() {
           <Reveal>
             <section id="designs" className="scroll-mt-20">
               <Designs />
+            </section>
+          </Reveal>
+          {/* Certifications */}
+          <Reveal>
+            <section id="certifications" className="scroll-mt-20">
+              <Certifications />
             </section>
           </Reveal>
           {/* Testimonials, hidden until there are some */}
