@@ -1,3 +1,6 @@
+import type { CSSProperties } from "react";
+import GlowCard from "../../components/GlowCard";
+
 type Experience = {
     key: string;
     company: string;
@@ -45,14 +48,14 @@ export default function Experience() {
         <div className="grid grid-cols-1 gap-4">
             {
                 experience.map((exp) => (
-                    <div key={exp.key} className="group flex flex-col gap-2 p-6 bg-text/5 rounded-2xl cursor-default border border-transparent hover:border-emerald-600/40 transition-colors duration-500">
+                    <GlowCard key={exp.key} className="group flex flex-col gap-2 p-6! cursor-default" style={{ "--spotlight-card-surface": "color-mix(in srgb, var(--color-text) 5%, var(--color-bg))" } as CSSProperties}>
                         <div className="flex sm:flex-row flex-col justify-between">
                             <h3 className="text-lg font-medium text-text group-hover:text-emerald-600 transition-colors duration-500">{exp.company}</h3>
                             <p className="text-sm text-text/70 sm:mt-0 mt-2">{exp.startDate} - {exp.endDate}</p>
                         </div>
                         <p className="text-sm text-text/70">{exp.position}</p>
                         <p className="text-sm text-text/70 group-hover:text-text transition-colors duration-500">{exp.description}</p>
-                    </div>
+                    </GlowCard>
                 ))
             }
         </div>

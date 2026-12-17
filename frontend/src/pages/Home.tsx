@@ -10,12 +10,16 @@ import Connect from "./connect/Connect";
 import Testimonials from "./testimonials/Testimonials";
 import HoverTitle from "../components/HoverTitle";
 import Reveal from "../components/Reveal";
+import ShinyText from "../components/ShinyText";
+import DecryptedText from "../components/DecryptedText";
+import Magnet from "../components/Magnet";
 import { cvUrl } from "../constants/cv";
 import { profile } from "../constants/profile";
 import { caseStudyProjects } from "../constants/projects";
 import { testimonials } from "../constants/testimonials";
 import { techStack, type TechStackKey } from "../constants/techStack";
 import { track } from "../lib/analytics";
+import { useIsDark } from "../lib/useIsDark";
 
 const homeTechStack: TechStackKey[] = [
   "javascript",
@@ -76,6 +80,7 @@ function useScrollToHash() {
 
 export default function Home() {
   useScrollToHash();
+  const dark = useIsDark();
 
   useEffect(() => {
     document.title = "Omkar Bokil, Software Developer";
@@ -94,11 +99,15 @@ export default function Home() {
                       <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                     </span>
-                    Open to opportunities
+                    <ShinyText
+                      text="Open to opportunities"
+                      color={dark ? "#34d399" : "#047857"}
+                      shineColor={dark ? "#ffffff" : "#6ee7b7"}
+                    />
                   </p>
                 )}
                 <p className="text-text/50">Hello,</p>
-                <h1 className="text-4xl font-normal">I'm <span className="font-semibold">Omkar Bokil</span></h1>
+                <h1 className="text-4xl font-normal">I'm <DecryptedText text="Omkar Bokil" animateOn="view" sequential speed={60} className="font-semibold" /></h1>
                 <p>Software Developer</p>
                 <p className="text-text/90 mt-3 text-sm leading-6">
                 with 3.5+ years of experience building scalable web applications using React, TypeScript, and Node.js. Proven track record of
@@ -115,6 +124,7 @@ export default function Home() {
                 </div>
                 {/* View CV */}
                 <div className="flex items-center gap-2 mt-4">
+                  <Magnet padding={40} maxOffset={10}>
                   <a
                     href={cvUrl}
                     target="_blank"
@@ -124,6 +134,7 @@ export default function Home() {
                   >
                     View CV
                   </a>
+                  </Magnet>
                 </div>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import GlowCard from "../../components/GlowCard";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
@@ -52,7 +53,7 @@ function ExternalLinks({ project }: { project: Project }) {
 // One card per project. Only projects with a case study link to their own page.
 function ProjectCard({ project }: { project: Project }) {
     return (
-        <article className="group flex flex-col overflow-hidden rounded-2xl border border-text/10 bg-bg transition-colors duration-300 hover:border-emerald-600">
+        <GlowCard className="group flex flex-col p-0!">
             <div className="overflow-hidden">
                 <Screenshot project={project} className="w-full h-44" />
             </div>
@@ -73,7 +74,7 @@ function ProjectCard({ project }: { project: Project }) {
                     <ExternalLinks project={project} />
                 </div>
             </div>
-        </article>
+        </GlowCard>
     );
 }
 

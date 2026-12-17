@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { MapPin, Briefcase } from "lucide-react";
 import DotField from "../../components/DotField";
-import { currentTheme } from "../../lib/theme";
+import CountUp from "../../components/CountUp";
+import { useIsDark } from "../../lib/useIsDark";
 import { profile } from "../../constants/profile";
 
 // Drop a photo named profile.webp (or .jpg/.png) into src/assets/images to show it here.
@@ -16,23 +16,10 @@ const summary =
   "Frontend-focused full-stack developer with 3.5+ years of experience building responsive, high-performance web applications with React, TypeScript, Node.js, Express, and MySQL. Experienced in turning Figma designs into production-ready components, building data-heavy dashboards, developing REST APIs for ERP and accounts automation platforms, and working with LLM-based features.";
 
 const stats = [
-  { value: "3.5+", label: "years of experience" },
-  { value: "40%", label: "faster front-end load times" },
-  { value: "3", label: "products built end to end" },
+  { to: 3.5, suffix: "+", label: "years of experience" },
+  { to: 40, suffix: "%", label: "faster front-end load times" },
+  { to: 3, suffix: "", label: "products built end to end" },
 ];
-
-// Follows the dark/light toggle, which changes a class on <html>.
-function useIsDark() {
-  const [dark, setDark] = useState(true);
-  useEffect(() => {
-    const sync = () => setDark(currentTheme() === "dark");
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
-  return dark;
-}
 
 export default function About() {
   const dark = useIsDark();
@@ -85,7 +72,7 @@ export default function About() {
           {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col gap-1">
               <dt className="order-2 text-xs text-text/50">{stat.label}</dt>
-              <dd className="order-1 text-2xl font-semibold text-emerald-600">{stat.value}</dd>
+              <dd className="order-1 text-2xl font-semibold text-emerald-600"><CountUp to={stat.to} suffix={stat.suffix} duration={1.6} /></dd>
             </div>
           ))}
         </dl>

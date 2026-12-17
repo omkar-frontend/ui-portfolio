@@ -1,3 +1,4 @@
+import Magnet from "../../components/Magnet";
 import { useEffect, useRef, useState } from "react";
 import { contactLinks } from "../../constants/contactLinks";
 import toast from "react-hot-toast";
@@ -259,13 +260,15 @@ export default function Connect() {
                         isSuccess &&
                             <p className="text-sm text-emerald-600 sm:order-1 order-2">Thank you for your message! I'll get back to you soon.</p>
                     }
+                    <Magnet padding={30} maxOffset={8} disabled={isLoading || !turnstileToken} wrapperClassName="sm:order-2 order-1">
                     <button
                     type="submit"
-                    className="mt-1 w-32 rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white transition-[background-color,transform] hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed sm:order-2 order-1"
+                    className="mt-1 w-32 rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white transition-[background-color,transform] hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={isLoading || !turnstileToken}
                     >
                     { isLoading ? "Sending..." : "Connect" }
                     </button>
+                    </Magnet>
                 </div>
             </form>
         </div>
