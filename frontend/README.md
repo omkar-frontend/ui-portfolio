@@ -1,73 +1,65 @@
-# React + TypeScript + Vite
+# Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal portfolio of Omkar Bokil. React 19, TypeScript, Vite and Tailwind v4, pre-rendered to static HTML at build time. A small Express API (`../backend`) serves the contact form and the Medium articles feed.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+frontend/   the site (this folder)
+backend/    Express API: POST /connection, GET /articles
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Run it locally
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+cd backend && npm install && npm run dev      # http://localhost:5050
+cd frontend && npm install && npm run dev     # http://localhost:5173
 ```
+
+The backend only allows requests from `http://localhost:5173` and the origins in `FRONTEND_URL`, so keep the dev server on port 5173.
+
+## Environment variables
+
+**`frontend/.env`**
+
+| name | what it is |
+|---|---|
+| `VITE_BACKEND_URL` | Base URL of the API, e.g. `http://localhost:5050` |
+| `VITE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile **site** key (public) |
+| `VITE_SITE_URL` | Live site URL, used for canonical links, the sitemap and share images |
+| `VITE_UMAMI_WEBSITE_ID` | Optional. Turns on Umami analytics |
+| `VITE_UMAMI_SCRIPT_URL` | Optional. Defaults to Umami Cloud |
+
+`npm run build` stops if `VITE_BACKEND_URL`, `VITE_TURNSTILE_SITE_KEY` or `VITE_SITE_URL` is missing, because the contact form and social previews would break silently.
+
+**`backend/.env`**
+
+| name | what it is |
+|---|---|
+| `PORT` | Defaults to 5050 |
+| `FRONTEND_URL` | Allowed browser origins, comma separated |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Where messages are saved (`portfolio.connections`: name, email, message) |
+| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile **secret** key |
+| `BREVO_API_KEY` | Sends the two emails |
+| `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME` | Sender of both emails |
+| `LEAD_NOTIFY_EMAIL` | Where new-message alerts go |
+| `MAIL_REPLY_TO` | Optional reply-to for the visitor's auto-reply |
+| `SITE_URL` | Optional. Adds a portfolio link to the emails |
+
+If Brevo's IP restriction is on, add the IP of wherever the backend runs under Security, Authorised IPs.
+
+## Build and deploy
+
+```bash
+cd frontend && npm run build
+```
+
+This runs the type check, builds the browser bundle, builds the server entry, then `scripts/prerender.mjs` writes one HTML file per page (home, each case study, 404) plus `robots.txt` and `sitemap.xml` into `dist/`. The frontend is deployed on Vercel (`vercel.json` turns on clean URLs). Set the three `VITE_` variables above in the host's settings.
+
+Backend tests: `cd backend && npm test`.
+
+## Updating content
+
+- Projects and case studies: `src/constants/projects.ts` (a project with a `caseStudy` gets its own page).
+- Certifications: `src/constants/certifications.ts`.
+- Designs: `src/pages/designs/Designs.tsx`.
+- CV: replace `src/assets/documents/CV-Omkar Bokil.pdf`.
+- Screenshots go in `src/assets/images/` as WebP. `node scripts/optimize-images.mjs` converts PNGs.

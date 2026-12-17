@@ -8,7 +8,7 @@
   --color-grid: rgba(0, 0, 0, 0.06);
 
   --font-forum: 'Forum', serif;
-  --font-inter: 'Inter', sans-serif;
+  --font-inter: 'Inter Variable', 'Inter', sans-serif;
 }
 
 .dark {

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, Copy, FileText, Hash, Moon, Search } from "lucide-react";
+import { ArrowRight, Award, Copy, FileText, Hash, Moon, Search } from "lucide-react";
 import toast from "react-hot-toast";
 import { contactLinks } from "../constants/contactLinks";
 import { sections } from "../constants/sections";
 import { caseStudyProjects } from "../constants/projects";
+import { certifications } from "../constants/certifications";
 import { profile } from "../constants/profile";
 import { cvUrl } from "../constants/cv";
 import { toggleTheme } from "../lib/theme";
@@ -82,6 +83,14 @@ export default function CommandPalette() {
         icon: Hash,
         run: () => goToSection(section.id),
       })),
+      // Certifications is not in the navbar, so it gets its own "Go to" entry here.
+      {
+        id: "section-certifications",
+        group: "Go to",
+        label: "Certifications",
+        icon: Hash,
+        run: () => goToSection("certifications"),
+      },
       ...caseStudyProjects.map((project) => ({
         id: `project-${project.slug}`,
         group: "Case studies",
@@ -89,6 +98,16 @@ export default function CommandPalette() {
         hint: project.tagline,
         icon: ArrowRight,
         run: () => navigate(`/projects/${project.slug}`),
+      })),
+      ...certifications.map((cert) => ({
+        id: `cert-${cert.title}`,
+        group: "Certifications",
+        label: cert.title,
+        hint: cert.detail,
+        icon: Award,
+        // Linked ones open their credential page; the rest jump to the section.
+        run: () =>
+          cert.link ? window.open(cert.link, "_blank", "noopener,noreferrer") : goToSection("certifications"),
       })),
       {
         id: "copy-email",

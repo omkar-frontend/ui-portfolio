@@ -14,6 +14,43 @@ type ConnectForm = {
   website: string;
 };
 
+// Same rules as the backend (POST /connection), so a message that passes here is accepted there.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type FieldName = "name" | "email" | "message";
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+function validate(form: ConnectForm): FieldErrors {
+  const errors: FieldErrors = {};
+  const name = form.name.trim();
+  const email = form.email.trim();
+  const message = form.message.trim();
+
+  if (!name) errors.name = "Please enter your name";
+  else if (name.length > 100) errors.name = "Name must be 100 characters or fewer";
+
+  if (!email) errors.email = "Please enter your email address";
+  else if (!EMAIL_PATTERN.test(email) || email.length > 254) errors.email = "Please enter a valid email address";
+
+  if (!message) errors.message = "Please write a message";
+  else if (message.length > 5000) errors.message = "Message must be 5000 characters or fewer";
+
+  return errors;
+}
+
+const inputBase =
+  "w-full rounded-xl border bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/40 outline-none transition-[box-shadow,border-color] focus:ring-2";
+const inputClass = (invalid: boolean) =>
+  `${inputBase} ${invalid ? "border-red-400/70 focus:border-red-400 focus:ring-red-400/20" : "border-white/10 focus:border-emerald-600/40 focus:ring-emerald-600/20"}`;
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return message ? (
+    <p id={id} role="alert" className="text-xs text-red-400">
+      {message}
+    </p>
+  ) : null;
+}
+
 export default function Connect() {
   const [form, setForm] = useState<ConnectForm>({
     name: "",
@@ -23,6 +60,9 @@ export default function Connect() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  // Errors only appear after the first submit, then update as the visitor fixes each field.
+  const [submitted, setSubmitted] = useState(false);
+  const errors: FieldErrors = submitted ? validate(form) : {};
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileHandle>(null);
   const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -53,6 +93,14 @@ export default function Connect() {
       "bg-emerald-100! border! border-emerald-600! text-emerald-600! px-4! py-3! rounded-xl! text-sm! font-medium!";
     const errorToastClass =
       "bg-red-100! border! border-red-600! text-red-600! px-4! py-3! rounded-xl! text-sm! font-medium!";
+
+    setSubmitted(true);
+    const found = validate(form);
+    const firstInvalid = (["name", "email", "message"] as const).find((field) => found[field]);
+    if (firstInvalid) {
+      document.getElementById(`connect-${firstInvalid}`)?.focus();
+      return;
+    }
 
     if (!turnstileToken) {
       toast.error("Please complete the verification", {
@@ -86,6 +134,7 @@ export default function Connect() {
       });
       setIsSuccess(true);
       setForm({ name: "", email: "", message: "", website: "" });
+      setSubmitted(false);
       successTimeoutRef.current = setTimeout(() => {
         setIsSuccess(false);
         successTimeoutRef.current = null;
@@ -128,7 +177,7 @@ export default function Connect() {
                 </div>
             </div>
 
-            <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+            <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
                 <div className="flex flex-col gap-1.5">
                 <label htmlFor="connect-name" className="text-sm text-white/80">
                     Name
@@ -140,10 +189,12 @@ export default function Connect() {
                     autoComplete="name"
                     value={form.name}
                     onChange={(e) => updateField("name", e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/40 outline-none transition-[box-shadow,border-color] focus:border-emerald-600/40 focus:ring-2 focus:ring-emerald-600/20"
+                    className={inputClass(!!errors.name)}
                     placeholder="Your name"
-                    required
+                    aria-invalid={!!errors.name}
+                    aria-describedby={errors.name ? "connect-name-error" : undefined}
                 />
+                <FieldError id="connect-name-error" message={errors.name} />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
@@ -157,10 +208,12 @@ export default function Connect() {
                     autoComplete="email"
                     value={form.email}
                     onChange={(e) => updateField("email", e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/40 outline-none transition-[box-shadow,border-color] focus:border-emerald-600/40 focus:ring-2 focus:ring-emerald-600/20"
+                    className={inputClass(!!errors.email)}
                     placeholder="you@example.com"
-                    required
+                    aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? "connect-email-error" : undefined}
                 />
+                <FieldError id="connect-email-error" message={errors.email} />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
@@ -173,10 +226,12 @@ export default function Connect() {
                     rows={5}
                     value={form.message}
                     onChange={(e) => updateField("message", e.target.value)}
-                    className="w-full min-h-[120px] rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/40 outline-none transition-[box-shadow,border-color] focus:border-emerald-600/40 focus:ring-2 focus:ring-emerald-600/20 resize-none"
+                    className={`${inputClass(!!errors.message)} min-h-[120px] resize-none`}
                     placeholder="Please enter your message here"
-                    required
+                    aria-invalid={!!errors.message}
+                    aria-describedby={errors.message ? "connect-message-error" : undefined}
                 />
+                <FieldError id="connect-message-error" message={errors.message} />
                 </div>
 
                 <input

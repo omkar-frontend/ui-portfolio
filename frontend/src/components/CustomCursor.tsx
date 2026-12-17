@@ -44,11 +44,12 @@ function contrast(a: RGB, b: RGB): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// null keeps the accent; otherwise black or white, whichever stands out more.
+// null keeps the accent; otherwise black, or white only where black would be hard to see.
+// Preferring black keeps the cursor black on every green (emerald) button, hover shades included.
 function cursorColorFor(el: Element | null): string | null {
   const bg = backgroundBehind(el);
   if (contrast(ACCENT, bg) >= MIN_CONTRAST) return null;
-  return contrast([0, 0, 0], bg) >= contrast([255, 255, 255], bg) ? "#000000" : "#ffffff";
+  return contrast([0, 0, 0], bg) >= MIN_CONTRAST ? "#000000" : "#ffffff";
 }
 
 export default function CustomCursor() {

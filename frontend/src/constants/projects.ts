@@ -1,6 +1,12 @@
 import JobsBoard from "../assets/images/jobsBoard.webp";
 import ShieldX from "../assets/images/shieldx.webp";
 import Callback from "../assets/images/callback.webp";
+import JobsBoardProviders from "../assets/images/jobs-board-providers.webp";
+import JobsBoardCv from "../assets/images/jobs-board-cv-details.webp";
+import ShieldXVault from "../assets/images/shieldx-vault.webp";
+import ShieldXNotes from "../assets/images/shieldx-notes.webp";
+import CallbackBoard from "../assets/images/callback-board.webp";
+import CallbackInterviews from "../assets/images/callback-interviews.webp";
 import type { TechStackKey } from "./techStack";
 
 export type Project = {
@@ -21,6 +27,8 @@ export type Project = {
     architecture: { title: string; detail: string }[];
     highlights: string[];
     challenges: { title: string; detail: string }[];
+    // Extra screenshots shown under the main image.
+    screens?: { src: string; alt: string; caption: string }[];
     // Optional measurable results. Leave empty rather than guessing numbers.
     outcomes?: string[];
   };
@@ -39,6 +47,14 @@ export const projects: Project[] = [
     techStack: ["react", "typescript", "express", "tailwindcss", "restapi", "supabase", "llm"],
     caseStudy: {
       role: "Solo project: design, frontend and backend",
+      screens: [
+        { src: JobsBoardProviders, alt: "Jobs Board results with a note that some providers could not be reached, above cards for each job provider", caption: "Results from several providers, with a note when one can't be reached" },
+        { src: JobsBoardCv, alt: "Jobs Board CV details page with name, designation, contact and summary read from an uploaded CV", caption: "CV details read from an uploaded file, ready to edit" },
+      ],
+      outcomes: [
+        "Five job providers searched from one place, with a sixth (LoopCV) marked as coming soon.",
+        "If a provider is down, the feed still shows everything else and says which source was missed.",
+      ],
       problem:
         "Job hunting means checking many boards, each with its own search, filters and format, then rewriting your resume for every role you apply to. It's slow, and good roles are easy to miss.",
       solution:
@@ -103,6 +119,14 @@ export const projects: Project[] = [
     techStack: ["react", "typescript", "express", "restapi", "supabase", "webcrypto", "tailwindcss"],
     caseStudy: {
       role: "Solo project: design, frontend, backend and security model",
+      screens: [
+        { src: ShieldXVault, alt: "ShieldX vault showing five categories with the number of items in each", caption: "The vault: categories with item counts, search and trash" },
+        { src: ShieldXNotes, alt: "ShieldX secure notes list with an empty note panel", caption: "Secure notes, encrypted like passwords" },
+      ],
+      outcomes: [
+        "A working vault holding 51 items across 5 categories, plus secure notes.",
+        "The server only ever stores ciphertext for secrets, so a database leak shows ciphertext, not passwords.",
+      ],
       problem:
         "A password manager has to store people's most sensitive data without the server ever being able to read it. Signing in to an account and unlocking the vault have to stay separate, so a stolen session alone can't expose any passwords.",
       solution:
@@ -172,6 +196,14 @@ export const projects: Project[] = [
     techStack: ["react", "typescript", "express", "tailwindcss", "supabase"],
     caseStudy: {
       role: "Solo project: design, frontend, backend and database",
+      screens: [
+        { src: CallbackBoard, alt: "Callback kanban board with Wishlist, Applied, Screening, Interview and Offer columns", caption: "The kanban board: 140 applications across the pipeline" },
+        { src: CallbackInterviews, alt: "Callback interviews page with upcoming and past tabs", caption: "Every interview round in one place, in your own time zone" },
+      ],
+      outcomes: [
+        "Used for my own job search: 140 applications tracked, 121 of them sent.",
+        "Weekly goal, funnel and reply rate per source show where applications actually get answers.",
+      ],
       problem:
         "Job hunting quickly turns into a pile of tabs and spreadsheet rows. It's easy to lose track of which applications are active, when an interview is coming up, whom you promised to follow up with, and, most importantly, which sources are actually getting replies.",
       solution:

@@ -8,7 +8,7 @@ export type PageMeta = { title: string; description: string };
 const defaultMeta: PageMeta = {
   title: "Omkar Bokil, Software Developer",
   description:
-    "Omkar Bokil, Software Developer with 3+ years of experience building scalable web applications with React, TypeScript, and Node.js.",
+    "Omkar Bokil, Software Developer with 3.5+ years of experience building scalable web applications with React, TypeScript, and Node.js.",
 };
 
 // Every page that gets its own HTML file at build time.

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import About from "./about/About";
 import Experience from "./experience/Experience";
 import Projects from "./projects/Projects";
 import Designs from "./designs/Designs";
@@ -29,7 +30,7 @@ const homeTechStack: TechStackKey[] = [
   "wordpress",
   "git",
   "supabase",
-  "gemini",
+  "llm",
 ];
 
 type RecentWork = {
@@ -40,18 +41,25 @@ type RecentWork = {
   link: string;
 }
 
+// Newest first: the latest case study, article and design.
 const recentWork: RecentWork[] = [
-  ...caseStudyProjects.slice(0, 2).map((project) => ({
+  ...caseStudyProjects.slice(-1).map((project) => ({
     key: project.slug,
     name: project.name,
     type: "Case study",
     link: `/projects/${project.slug}`,
   })),
   {
-    key: "uiconsistency",
-    name: "UI Consistency",
+    key: "junior-developer-article",
+    name: "Junior Devs and AI",
     type: "Article",
-    link: "https://medium.com/@omkar.frontenddev/ui-consistency-c7b52377b691",
+    link: "https://medium.com/@omkar.frontenddev/is-ai-killing-the-junior-developer-role-or-just-the-on-ramp-7272efe852cf",
+  },
+  {
+    key: "flowly",
+    name: "Flowly",
+    type: "Design",
+    link: "https://www.figma.com/design/29c62NEBZvVMWjCor9IIGP/Flowly?node-id=2-336",
   },
 ];
 
@@ -93,8 +101,8 @@ export default function Home() {
                 <h1 className="text-4xl font-normal">I'm <span className="font-semibold">Omkar Bokil</span></h1>
                 <p>Software Developer</p>
                 <p className="text-text/90 mt-3 text-sm leading-6">
-                with 3+ years of experience building scalable web applications using React, TypeScript, and Node.js. Proven track record of
-                improving performance metrics, reducing load times, and delivering enterprise-grade solutions across ERP and automation platforms
+                with 3.5+ years of experience building scalable web applications using React, TypeScript, and Node.js. Proven track record of
+                improving performance metrics, reducing load times, and delivering enterprise-grade solutions across ERP and accounts automation platforms
                 </p>
                 {/* Tech Stack */}
                 <div className="flex flex-wrap gap-3 mt-3">
@@ -143,6 +151,12 @@ export default function Home() {
               </div>
             </div>
           </div>
+          {/* About */}
+          <Reveal>
+            <section id="about" className="scroll-mt-20">
+              <About />
+            </section>
+          </Reveal>
           {/* Experience */}
           <Reveal>
             <section id="experience" className="scroll-mt-20">

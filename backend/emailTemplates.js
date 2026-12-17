@@ -164,7 +164,7 @@ function leadNotification({ name, email, message }) {
     "Reply to this email to respond directly.",
   ].join("\n");
 
-  return { subject: `New message from ${name}`, html, text };
+  return { subject: `New message from ${name.replace(/\s+/g, " ")}`, html, text };
 }
 
 // Confirmation sent to the visitor.

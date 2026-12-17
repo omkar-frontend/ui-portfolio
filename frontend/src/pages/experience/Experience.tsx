@@ -12,7 +12,7 @@ const experience: Experience[] = [
         key: "experience1",
         company: "Sapper",
         position: "Software Developer",
-        description: "Develop pixel-perfect React components from Figma designs, building multi-stage approval workflows and real-time analytics dashboards with role-based data visualization. Optimize performance for data-heavy interfaces through lazy loading and code splitting, while implementing complex form validation and RESTful API integrations. Collaborate with UX designers to deliver responsive, production-ready components ensuring seamless cross-device experiences and improved data accuracy across the platform.",
+        description: "Develop pixel-perfect React components from Figma designs for an accounts automation platform, including upload interfaces, multi-stage approval workflows and real-time status tracking. Build interactive dashboards for analytics and payment statuses with live data across user roles. Optimize performance for data-heavy views through lazy loading and code splitting, and implement RESTful API integrations and complex form validation that improve data accuracy. Collaborate with UX designers to deliver responsive, production-ready components that work across devices.",
         startDate: "May 2025",
         endDate: "Present"
     },

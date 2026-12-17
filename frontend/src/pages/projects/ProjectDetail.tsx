@@ -86,6 +86,23 @@ export default function ProjectDetail() {
           />
         )}
 
+        {caseStudy.screens && (
+          <section className="grid sm:grid-cols-2 grid-cols-1 gap-4">
+            {caseStudy.screens.map((screen) => (
+              <figure key={screen.src} className="flex flex-col gap-2">
+                <img
+                  src={screen.src}
+                  alt={screen.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[2/1] object-cover object-top rounded-2xl border border-text/10"
+                />
+                <figcaption className="text-xs text-text/50">{screen.caption}</figcaption>
+              </figure>
+            ))}
+          </section>
+        )}
+
         <section className="grid md:grid-cols-2 grid-cols-1 gap-8">
           <div className="flex flex-col gap-3">
             <SectionTitle>The problem</SectionTitle>

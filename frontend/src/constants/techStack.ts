@@ -11,7 +11,6 @@ import GitLogo from "../assets/logo/git.svg";
 import SupabaseLogo from "../assets/logo/supabase.svg";
 import ReduxLogo from "../assets/logo/redux.svg";
 import WebCryptoLogo from "../assets/logo/webcrypto.svg";
-import GeminiLogo from "../assets/logo/gemini.svg";
 import LlmLogo from "../assets/logo/llm.svg";
 
 export const techStack = {
@@ -76,12 +75,8 @@ export const techStack = {
         icon: SqlLogo
     },
     llm: {
-        label: "LLM",
+        label: "LLM & AI Integration",
         icon: LlmLogo
-    },
-    gemini: {
-        label: "Gemini",
-        icon: GeminiLogo
     }
 }
 
